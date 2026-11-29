@@ -2,6 +2,8 @@
 
 @skip { space | Comment }
 
+@external tokens caseBody from "./tokens.js" { caseBodyStart }
+
 @precedence { call, member, shiftMore, shift, body @right }
 
 // The grammar doesn't model Gleam's expressions. It reads a file as a
@@ -30,9 +32,10 @@ item {
   CaseExpression
 }
 
-// The items allowed before the `{` of a case expression, which would
-// otherwise read as the start of a block.
+// The items allowed before the `{` of a case expression. The tokenizer in
+// tokens.js decides whether a `{` there starts a block or the case body.
 caseSubjectItem {
+  Block |
   literal |
   UppercaseIdentifier |
   VariableName |
@@ -184,7 +187,7 @@ ImportedName {
 
 CaseExpression { keyword<"case"> caseSubjectItem* CaseBody }
 
-CaseBody { "{" CaseClause* "}" }
+CaseBody { caseBodyStart CaseClause* "}" }
 
 // A clause's body runs until the next clause's pattern, and only the `->`
 // after that pattern shows where it starts. The parser tries both readings

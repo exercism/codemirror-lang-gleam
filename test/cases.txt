@@ -94,3 +94,27 @@ fn twice(f: fn(a) -> a, x: a) -> a {
 ==>
 
 Program(Comment,FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition,TypeAnnotation(FunctionType(Keyword,TypeVariable,TypeVariable))),Parameter(VariableDefinition,TypeAnnotation(TypeVariable))),TypeVariable,Block(VariableName,Operator,VariableName,Operator,VariableName)))
+
+# Blocks in a case subject
+
+fn modifier(score) {
+  case { score - 10 } |> int.floor_divide(2) {
+    Ok(n) -> n
+    Error(_) -> 0
+  }
+}
+
+==>
+
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,Block(VariableName,Operator,Number(Decimal)),Operator,FunctionCall(FieldAccess(VariableName,PropertyName),ParenthesizedItems(Number(Decimal))),CaseBody(CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),VariableName),CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
+
+# Case body without clauses yet
+
+fn f(x) {
+  case x {
+  }
+}
+
+==>
+
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,VariableName,CaseBody))))
