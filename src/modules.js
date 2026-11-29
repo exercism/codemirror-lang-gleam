@@ -7,10 +7,14 @@ export const packageVersions = {
   "gleam_regexp": "1.1.0",
   "gleam_stdlib": "0.55.0",
   "gleam_yielder": "1.1.0",
-  "simplifile": "1.7.0"
+  "simplifile": "1.7.0",
+  "exercism_test_runner": "1.9.0"
 };
 
 export const modules = {
+  "exercism/test_runner": [
+    ["debug","function","(a) -> a"],
+  ],
   "gleam/bit_array": [
     ["append","function","(to: BitArray, suffix: BitArray) -> BitArray"],
     ["base16_decode","function","(String) -> Result(BitArray, Nil)"],
@@ -349,7 +353,6 @@ export const modules = {
     ["undigits","function","(List(Int), Int) -> Result(Int, Nil)"],
   ],
   "gleam/io": [
-    ["debug","function","(a) -> a"],
     ["print","function","(String) -> Nil"],
     ["print_error","function","(String) -> Nil"],
     ["println","function","(String) -> Nil"],

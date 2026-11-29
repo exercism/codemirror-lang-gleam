@@ -116,6 +116,15 @@ describe("completion", () => {
     assert.ok(complete("import gleam/|").includes("gleam/otp/actor"));
   });
 
+  it("offers Exercism's debug in place of io.debug", () => {
+    const io = complete("import gleam/io\n\nfn f() {\n  io.|\n}");
+    assert.ok(io.includes("println"));
+    assert.ok(!io.includes("debug"));
+    assert.ok(complete("import ex|").includes("exercism/test_runner"));
+    assert.ok(complete("import exercism/test_runner.{de|}").includes("debug"));
+    assert.deepEqual(complete("import exercism/test_runner\n\nfn f() {\n  test_runner.|\n}"), ["debug"]);
+  });
+
   it("offers module paths and names in imports", () => {
     assert.ok(complete("import gleam/|").includes("gleam/dict"));
     assert.ok(complete("import gleam/list.{fo|}").includes("fold"));
