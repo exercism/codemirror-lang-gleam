@@ -2,11 +2,11 @@
   "name": "@exercism/codemirror-lang-gleam",
   "description": "Gleam Lezer parser and language support for CodeMirror",
   "author": "Giacomo Cavalieri <giacomo.cavalieri@icloud.com>",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/exercism/codemirror-lang-gleam"
+    "url": "git+https://github.com/exercism/codemirror-lang-gleam.git"
   },
   "imports": {
     "#parser": "./src/lezer/parser.js"
