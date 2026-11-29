@@ -90,7 +90,7 @@ describe("completion", () => {
     const context = new CompletionContext(state, pos, false);
     const [source] = state.languageDataAt("autocomplete", pos, -1);
     const add = source(context).options.find((option) => option.label == "add");
-    assert.equal(add.detail, "(a: Int, b: Int) -> Int");
+    assert.equal(add.detail, "(Int, Int) -> Int");
   });
 
   it("follows import aliases", () => {
@@ -107,6 +107,13 @@ describe("completion", () => {
 
   it("offers nothing after the name of an unknown module or a record", () => {
     assert.deepEqual(complete("pub fn main(person) {\n  person.|\n}"), []);
+  });
+
+  it("offers the members of the other packages on Exercism", () => {
+    assert.ok(complete("import simplifile\n\nfn f() {\n  simplifile.|\n}").includes("read"));
+    assert.ok(complete("import gleam/erlang/process\n\nfn f() {\n  process.|\n}").includes("sleep"));
+    assert.ok(complete("import gleam/deque\n\nfn f() {\n  deque.|\n}").includes("push_back"));
+    assert.ok(complete("import gleam/|").includes("gleam/otp/actor"));
   });
 
   it("offers module paths and names in imports", () => {
