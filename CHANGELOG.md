@@ -1,6 +1,15 @@
 # Changelog
 
 
+## Unreleased
+
+- Add autocompletion for keywords, snippets, names declared in the file and `gleam_stdlib` module members.
+- Parse functions, parameters, `let` and `use` bindings, types, constants, imports and case clauses, so the editor knows which names they declare.
+- Highlight definitions, function calls, labels, modules and operators.
+- Add indentation and folding for blocks, case expressions, type bodies, lists and parentheses.
+- Highlight strings with any escape sequence, such as `\\`.
+- Add tests.
+
 ## Version 2.0.1
 
 - Fixed rollup configuration: Updated the external array in rollup.config to include the correct package references.

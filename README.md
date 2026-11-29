@@ -9,12 +9,30 @@ This package implements basic Gleam language support for the
 
 This includes both the CodeMirror `LanguageSupport` and the `LRLanguage` grammar all bundled into a single small repository with a simple build process.
 
+## Autocompletion
+
+`gleam()` includes autocompletion. It offers:
+
+- keywords, built-in types and snippets for common constructs, such as `pub fn`, `case` and `use`
+- the functions, constants, types, constructors and imports declared in the file
+- parameters, `let` and `use` bindings, and case clause patterns, where they are in scope
+- the functions, constants, types and constructors of `gleam_stdlib` modules after `list.`, `string.` and so on, with their signatures
+- module paths and names in `import` statements
+
 ## Maintainers
 
 There is a very rough developer tool in `devtool` that can be used for testing.
 
 ```shell
 npm run build-devtool
+```
+
+Run the tests with `npm test`.
+
+`src/stdlib.js` lists the public members of each `gleam_stdlib` module. To update it, clone https://github.com/gleam-lang/stdlib at the version you want and run:
+
+```shell
+npm run generate-stdlib -- path/to/stdlib
 ```
 
 ## API Reference

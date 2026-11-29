@@ -8,6 +8,7 @@ import {
   indentNodeProp,
 } from "@codemirror/language";
 import { styleTags, tags as t } from "@lezer/highlight";
+import { gleamCompletion } from "./complete.js";
 
 export const lezerParser = parser;
 
@@ -54,5 +55,8 @@ export const gleamLanguage = LRLanguage.define({
 
 export function gleam(config = {}) {
   let lang = gleamLanguage;
-  return new LanguageSupport(lang, gleamLanguage.data.of({}));
+  return new LanguageSupport(
+    lang,
+    gleamCompletion.map((source) => gleamLanguage.data.of({ autocomplete: source }))
+  );
 }
