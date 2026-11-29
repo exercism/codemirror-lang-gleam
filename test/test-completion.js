@@ -98,7 +98,7 @@ describe("completion", () => {
     assert.ok(labels.includes("uppercase"));
   });
 
-  it("offers constructors and types of a module", () => {
+  it("offers variants and types of a module", () => {
     const labels = complete("import gleam/option\n\npub fn main() {\n  option.|\n}");
     assert.ok(labels.includes("Some"));
     assert.ok(labels.includes("None"));
@@ -117,6 +117,22 @@ describe("completion", () => {
   it("offers names imported unqualified", () => {
     const labels = complete("import gleam/list.{map}\nimport gleam/option.{type Option, Some}\n\nfn f() {\n  m|\n}");
     for (const name of ["map", "Option", "Some", "list", "option"]) assert.ok(labels.includes(name), name);
+  });
+});
+
+describe("imported names", () => {
+  it("knows which unqualified imports are types and which are variants", () => {
+    const doc = "import gleam/option.{type Option as Maybe, Some}\n\nfn f() {\n  M|\n}";
+    const pos = doc.indexOf("|");
+    let state = EditorState.create({ doc: doc.replace("|", ""), extensions: [gleam()] });
+    ensureSyntaxTree(state, doc.length, 5000);
+    state = state.update({}).state;
+    const context = new CompletionContext(state, pos, true);
+    const options = state.languageDataAt("autocomplete", pos, -1).flatMap((source) => source(context)?.options ?? []);
+    assert.equal(options.find((option) => option.label == "Maybe").type, "type");
+    const some = options.find((option) => option.label == "Some");
+    assert.equal(some.type, "enum");
+    assert.equal(some.detail, "(a)");
   });
 });
 

@@ -6,7 +6,7 @@ import gleam/dict as d
 
 ==>
 
-Program(ImportStatement(Keyword,ModulePath(ModuleName,ModuleName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),ImportedName(Keyword,ConstructorName),ImportedName(ConstructorName),ImportedName(ConstructorName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),Keyword,VariableDefinition))
+Program(ImportStatement(Keyword,ModulePath(ModuleName,ModuleName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),ImportedName(Keyword,TypeName),ImportedName(VariantName),ImportedName(VariantName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),Keyword,VariableDefinition))
 
 # Function with labelled parameter
 
@@ -44,7 +44,7 @@ const answer: Int = 42
 
 ==>
 
-Program(Keyword,TypeDefinition(Keyword,TypeName,TypeBody(Constructor(ConstructorName,ConstructorFields(ConstructorField(Label,TypeReference(UppercaseIdentifier)))),Constructor(ConstructorName,ConstructorFields(ConstructorField(TypeReference(UppercaseIdentifier)))))),Keyword,Keyword,TypeDefinition(Keyword,TypeName,TypeParameters(TypeVariable),TypeBody(Constructor(ConstructorName,ConstructorFields(ConstructorField(Label,TypeVariable))))),TypeDefinition(Keyword,TypeName,TupleType(TypeReference(UppercaseIdentifier),TypeReference(UppercaseIdentifier))),ConstDefinition(Keyword,VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier))),Number(Decimal))
+Program(Keyword,TypeDefinition(Keyword,TypeName,TypeBody(Variant(VariantName,VariantFields(VariantField(Label,TypeReference(UppercaseIdentifier)))),Variant(VariantName,VariantFields(VariantField(TypeReference(UppercaseIdentifier)))))),Keyword,Keyword,TypeDefinition(Keyword,TypeName,TypeParameters(TypeVariable),TypeBody(Variant(VariantName,VariantFields(VariantField(Label,TypeVariable))))),TypeDefinition(Keyword,TypeName,TupleType(TypeReference(UppercaseIdentifier),TypeReference(UppercaseIdentifier))),ConstDefinition(Keyword,VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier))),Number(Decimal))
 
 # Let, use and anonymous functions
 
@@ -69,7 +69,7 @@ fn f(x) {
 
 ==>
 
-Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,VariableName,CaseBody(CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),Keyword,VariableName,Operator,Number(Decimal),VariableName),CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),ConstructorPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,VariableName,CaseBody(CaseClause(VariantPattern(UppercaseIdentifier,VariableDefinition),Keyword,VariableName,Operator,Number(Decimal),VariableName),CaseClause(VariantPattern(UppercaseIdentifier,VariableDefinition),VariantPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
 
 # String patterns and escapes
 
@@ -106,7 +106,7 @@ fn modifier(score) {
 
 ==>
 
-Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,Block(VariableName,Operator,Number(Decimal)),Operator,FunctionCall(FieldAccess(VariableName,PropertyName),ParenthesizedItems(Number(Decimal))),CaseBody(CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),VariableName),CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,Block(VariableName,Operator,Number(Decimal)),Operator,FunctionCall(FieldAccess(VariableName,PropertyName),ParenthesizedItems(Number(Decimal))),CaseBody(CaseClause(VariantPattern(UppercaseIdentifier,VariableDefinition),VariableName),CaseClause(VariantPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
 
 # Case body without clauses yet
 

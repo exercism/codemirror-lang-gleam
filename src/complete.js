@@ -49,7 +49,7 @@ export const snippets = [
     detail: "expression",
     type: "keyword",
   }),
-  snippetCompletion("pub type ${Name} {\n\t${Constructor}\n}", {
+  snippetCompletion("pub type ${Name} {\n\t${Variant}\n}", {
     label: "pub type",
     detail: "custom type",
     type: "keyword",
@@ -71,7 +71,7 @@ export const snippets = [
   }),
 ];
 
-const memberTypes = { function: "function", constant: "constant", type: "type", constructor: "enum" };
+const memberTypes = { function: "function", constant: "constant", type: "type", variant: "enum" };
 
 function memberOptions(module) {
   return stdlibModules[module].map(([label, kind, signature]) => ({
@@ -85,7 +85,7 @@ function memberOptions(module) {
 // are included, because any name offered there would be wrong.
 const dontComplete = [
   "String", "Comment", "FunctionName", "VariableDefinition", "Label",
-  "TypeName", "ConstructorName", "TypeVariable", "ModuleName", "PropertyName",
+  "TypeName", "VariantName", "TypeVariable", "ModuleName", "PropertyName",
 ];
 
 const ScopeNodes = new Set(["Program", "FunctionDefinition", "Block", "CaseClause"]);
@@ -131,9 +131,9 @@ function gatherScope(scope, pos, doc, add) {
       case "TypeDefinition": {
         const name = node.getChild("TypeName");
         if (name) add(text(name), "type");
-        for (const constructor of node.getChild("TypeBody")?.getChildren("Constructor") ?? []) {
-          const fields = constructor.getChild("ConstructorFields");
-          add(text(constructor.getChild("ConstructorName")), "enum", fields && text(fields));
+        for (const variant of node.getChild("TypeBody")?.getChildren("Variant") ?? []) {
+          const fields = variant.getChild("VariantFields");
+          add(text(variant.getChild("VariantName")), "enum", fields && text(fields));
         }
         break;
       }
@@ -169,12 +169,17 @@ function gatherImport(node, doc, add) {
 
   const members = stdlibModules[module] ?? [];
   for (const imported of node.getChildren("ImportedName")) {
-    const names = imported.getChildren("VariableDefinition").concat(imported.getChildren("ConstructorName"));
+    const names = ["TypeName", "VariantName", "VariableDefinition"].flatMap((name) => imported.getChildren(name));
     if (!names.length) continue;
     const original = text(names[0]);
     const local = text(names[names.length - 1]);
-    const member = members.find(([label]) => label == original);
-    const type = member ? memberTypes[member[1]] : /^[A-Z]/.test(local) ? "type" : "function";
+    if (names[0].name == "TypeName") {
+      add(local, "type");
+      continue;
+    }
+    const kind = names[0].name == "VariantName" ? "variant" : undefined;
+    const member = members.find(([label, memberKind]) => label == original && (!kind || memberKind == kind));
+    const type = member ? memberTypes[member[1]] : kind ? "enum" : "function";
     add(local, type, member ? member[2] || undefined : undefined);
   }
 }

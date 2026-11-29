@@ -14,9 +14,9 @@ This includes both the CodeMirror `LanguageSupport` and the `LRLanguage` grammar
 `gleam()` includes autocompletion. It offers:
 
 - keywords, built-in types and snippets for common constructs, such as `pub fn`, `case` and `use`
-- the functions, constants, types, constructors and imports declared in the file
+- the functions, constants, types, variants and imports declared in the file
 - parameters, `let` and `use` bindings, and case clause patterns, where they are in scope
-- the functions, constants, types and constructors of `gleam_stdlib` modules after `list.`, `string.` and so on, with their signatures
+- the functions, constants, types and variants of `gleam_stdlib` modules after `list.`, `string.` and so on, with their signatures
 - module paths and names in `import` statements
 
 ## Maintainers
