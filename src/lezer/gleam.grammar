@@ -1,5 +1,52 @@
-@top Program { program }
-program { (Comment | literal | UppercaseIdentifier | Keyword | LowercaseIdentifier | else)* }
+@top Program { item* }
+
+@skip { space | Comment }
+
+@precedence { call, member, shiftMore, shift, body @right }
+
+// The grammar doesn't model Gleam's expressions. It reads a file as a
+// sequence of items, and gives structure only to the forms that declare
+// names (functions, parameters, `let`, `use`, `const`, types, imports and
+// case clauses), so that the editor can complete those names.
+item {
+  literal |
+  UppercaseIdentifier |
+  otherKeyword |
+  VariableName |
+  FunctionCall |
+  FieldAccess |
+  Operator |
+  punctuation |
+  else |
+  Block |
+  ParenthesizedItems |
+  ListItems |
+  FunctionDefinition |
+  LetDeclaration |
+  UseExpression |
+  ConstDefinition |
+  TypeDefinition |
+  ImportStatement |
+  CaseExpression
+}
+
+// The items allowed before the `{` of a case expression, which would
+// otherwise read as the start of a block.
+caseSubjectItem {
+  literal |
+  UppercaseIdentifier |
+  VariableName |
+  FunctionCall |
+  FieldAccess |
+  Operator |
+  punctuation |
+  else |
+  ParenthesizedItems |
+  ListItems |
+  FunctionDefinition
+}
+
+punctuation { "," | ":" | "=" | "." | "#" | ".." | "|" | "/" | "<<" | ">>" }
 
 // Supported literals are numbers and strings
 literal { Number | String }
@@ -12,39 +59,203 @@ Number { Decimal | Hex | Octal | Binary | Float }
 @skip {} { String { '"' stringBody? '"' } }
 
 // Gleam reserved keywords
-keyword<term> { @specialize<LowercaseIdentifier, term> }
-Keyword {
+keyword<term> { @specialize[@name=Keyword]<lowercaseIdentifier, term> }
+otherKeyword {
     keyword<"assert">
-  | keyword<"case">
-  | keyword<"const">
   | keyword<"external">
-  | keyword<"fn">
   | keyword<"if">
-  | keyword<"import">
-  | keyword<"type">
-  | keyword<"let">
   | keyword<"panic">
   | keyword<"pub">
   | keyword<"todo">
-  | keyword<"use">
   | keyword<"opaque">
+  | keyword<"as">
+  | keyword<"echo">
 }
+
+Operator {
+  "==" | "!=" | "<" | ">" | "<=" | ">=" | "<." | ">." | "<=." | ">=." |
+  "+" | "-" | "*" | "%" | "+." | "-." | "*." | "/." | "<>" | "|>" | "&&" | "||" | "!"
+}
+
+Block { "{" item* "}" }
+
+ParenthesizedItems { "(" item* ")" }
+
+ListItems { "[" item* "]" }
+
+VariableName { lowercaseIdentifier }
+
+VariableDefinition { lowercaseIdentifier }
+
+UppercaseIdentifier { uppercaseIdentifier }
+
+FieldAccess { (VariableName | FieldAccess | FunctionCall) !member "." (PropertyName | UppercaseIdentifier | Decimal) }
+
+PropertyName { lowercaseIdentifier }
+
+FunctionCall { (VariableName | FieldAccess | UppercaseIdentifier) !call ParenthesizedItems }
+
+// Functions, both named and anonymous. An external function has no body.
+FunctionDefinition {
+  keyword<"fn"> FunctionName? ParameterList ("->" type)? (!body Block)?
+}
+
+FunctionName { lowercaseIdentifier }
+
+ParameterList { "(" commaSep<Parameter>? ")" }
+
+Parameter { Label? VariableDefinition TypeAnnotation? }
+
+Label { lowercaseIdentifier }
+
+TypeAnnotation { ":" type }
+
+type {
+  TypeReference |
+  TypeVariable |
+  TupleType |
+  FunctionType
+}
+
+TypeReference { (ModuleName !shift ".")? UppercaseIdentifier (!shift TypeArguments)? }
+
+TypeArguments { "(" commaSep<type>? ")" }
+
+// In a type, a lowercase name followed by `.` is a module name. Otherwise
+// it is a type variable.
+TypeVariable { lowercaseIdentifier ~typeName }
+
+TupleType { "#" "(" commaSep<type>? ")" }
+
+FunctionType { keyword<"fn"> "(" commaSep<type>? ")" "->" type }
+
+ModuleName { lowercaseIdentifier ~typeName }
+
+LetDeclaration {
+  keyword<"let"> keyword<"assert">? pattern TypeAnnotation? "="
+}
+
+UseExpression {
+  keyword<"use"> commaSep<pattern TypeAnnotation?>? "<-"
+}
+
+ConstDefinition {
+  keyword<"const"> VariableDefinition TypeAnnotation? "="
+}
+
+TypeDefinition {
+  keyword<"type"> TypeName (
+    !shift TypeParameters (!shiftMore TypeBody | !shiftMore "=" type)? |
+    !shift TypeBody |
+    !shift "=" type
+  )?
+}
+
+TypeName { uppercaseIdentifier }
+
+TypeParameters { "(" commaSep<TypeVariable>? ")" }
+
+TypeBody { "{" Constructor* "}" }
+
+Constructor { ConstructorName ConstructorFields? }
+
+ConstructorName { uppercaseIdentifier }
+
+ConstructorFields { "(" commaSep<ConstructorField>? ")" }
+
+ConstructorField { (Label ":")? type }
+
+ImportStatement {
+  keyword<"import"> ModulePath (
+    !shift unqualifiedImports (!shiftMore importAlias)? |
+    !shift importAlias
+  )?
+}
+
+unqualifiedImports { "." "{" commaSep<ImportedName>? "}" }
+
+importAlias { keyword<"as"> VariableDefinition }
+
+ModulePath { ModuleName (!shift "/" ModuleName)* }
+
+ImportedName {
+  keyword<"type">? (ConstructorName | VariableDefinition) (keyword<"as"> (ConstructorName | VariableDefinition))?
+}
+
+CaseExpression { keyword<"case"> caseSubjectItem* CaseBody }
+
+CaseBody { "{" CaseClause* "}" }
+
+// A clause's body runs until the next clause's pattern, and only the `->`
+// after that pattern shows where it starts. The parser tries both readings
+// of each item, and the dynamic precedence on patterns and guards makes it
+// prefer the reading that gives the next clause the longest pattern.
+CaseClause {
+  commaSep<pattern> ("|" commaSep<pattern>)* (keyword<"if"> guard)? "->" clauseItem+ ~clause
+}
+
+clauseItem { ~clause item }
+
+guard[@dynamicPrecedence=1] { guardItem+ }
+
+guardItem {
+  literal | UppercaseIdentifier | VariableName | FieldAccess | FunctionCall | Operator |
+  ParenthesizedItems | ListItems | Block | "." | "#"
+}
+
+pattern { ~clause patternPart ("<>" patternPart)* (keyword<"as"> VariableDefinition)? }
+
+patternPart[@dynamicPrecedence=1] {
+  VariableDefinition |
+  literal |
+  ConstructorPattern |
+  TuplePattern |
+  ListPattern |
+  BitArrayPattern
+}
+
+ConstructorPattern {
+  (ModuleName ".")? UppercaseIdentifier ("(" commaSep<patternArgument>? ")")?
+}
+
+patternArgument { Label ":" pattern? | pattern | ".." }
+
+TuplePattern { "#" "(" commaSep<pattern>? ")" }
+
+ListPattern { "[" commaSep<listPatternElement>? "]" }
+
+listPatternElement { pattern | ".." VariableDefinition? }
+
+BitArrayPattern { "<<" commaSep<bitArraySegment>? ">>" }
+
+bitArraySegment { pattern (":" segmentOption ("-" segmentOption)*)? }
+
+segmentOption { lowercaseIdentifier ("(" (Number | lowercaseIdentifier) ")")? | Number }
+
+commaSep<content> { content ("," content)* ","? }
 
 @tokens {
   @precedence {
     "\""
     Float Hex Octal Binary Decimal
-    UppercaseIdentifier
+    uppercaseIdentifier
     Comment
-    LowercaseIdentifier
+    lowercaseIdentifier
+    "<=." ">=." "->" "<-" "-." "+." "*." "/." "<." ">." ".."
+    "==" "!=" "<=" ">=" "<<" ">>" "<>" "|>" "&&" "||"
+    "(" ")" "[" "]" "{" "}" "," ":" "=" "." "#" "|" "/"
+    "<" ">" "+" "-" "*" "%" "!"
+    space
     else
   }
 
+  space { $[ \t\n\r]+ }
+
   // A Gleam lowercase identifier (variables, function names, ...)
-  LowercaseIdentifier { $[\_a-z] $[0-9a-zA-Z\_]* }
+  lowercaseIdentifier { $[\_a-z] $[0-9a-zA-Z\_]* }
 
   // A Gleam uppercase identifier (a type name, a constructor, ...)
-  UppercaseIdentifier { $[A-Z] $[0-9a-zA-Z]* }
+  uppercaseIdentifier { $[A-Z] $[0-9a-zA-Z]* }
 
   // Regexes (kind of) for Gleam different number literals
   Float { "-"? $[0-9\_]+ "\." $[0-9\_]* ("e" "-"? $[0-9\_]+)? }
@@ -55,7 +266,7 @@ Keyword {
 
   // A string body can be composed of anything except a " or an
   // unescaped \. It can also contain an escape sequence
-  stringBody { (!["\\] | "\\n" | "\\r" | "\\t" | "\\\"")+ }
+  stringBody { (!["\\] | "\\" _)+ }
 
   // Comments, for now there's no need to make a distinction
   // between the different kinds of comments and the "//" prefix
