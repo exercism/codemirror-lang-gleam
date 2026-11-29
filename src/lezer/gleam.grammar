@@ -158,15 +158,15 @@ TypeName { uppercaseIdentifier }
 
 TypeParameters { "(" commaSep<TypeVariable>? ")" }
 
-TypeBody { "{" Constructor* "}" }
+TypeBody { "{" Variant* "}" }
 
-Constructor { ConstructorName ConstructorFields? }
+Variant { VariantName VariantFields? }
 
-ConstructorName { uppercaseIdentifier }
+VariantName { uppercaseIdentifier }
 
-ConstructorFields { "(" commaSep<ConstructorField>? ")" }
+VariantFields { "(" commaSep<VariantField>? ")" }
 
-ConstructorField { (Label ":")? type }
+VariantField { (Label ":")? type }
 
 ImportStatement {
   keyword<"import"> ModulePath (
@@ -182,7 +182,9 @@ importAlias { keyword<"as"> VariableDefinition }
 ModulePath { ModuleName (!shift "/" ModuleName)* }
 
 ImportedName {
-  keyword<"type">? (ConstructorName | VariableDefinition) (keyword<"as"> (ConstructorName | VariableDefinition))?
+  keyword<"type"> TypeName (keyword<"as"> TypeName)? |
+  VariantName (keyword<"as"> VariantName)? |
+  VariableDefinition (keyword<"as"> VariableDefinition)?
 }
 
 CaseExpression { keyword<"case"> caseSubjectItem* CaseBody }
@@ -211,13 +213,13 @@ pattern { ~clause patternPart ("<>" patternPart)* (keyword<"as"> VariableDefinit
 patternPart[@dynamicPrecedence=1] {
   VariableDefinition |
   literal |
-  ConstructorPattern |
+  VariantPattern |
   TuplePattern |
   ListPattern |
   BitArrayPattern
 }
 
-ConstructorPattern {
+VariantPattern {
   (ModuleName ".")? UppercaseIdentifier ("(" commaSep<patternArgument>? ")")?
 }
 
@@ -257,7 +259,7 @@ commaSep<content> { content ("," content)* ","? }
   // A Gleam lowercase identifier (variables, function names, ...)
   lowercaseIdentifier { $[\_a-z] $[0-9a-zA-Z\_]* }
 
-  // A Gleam uppercase identifier (a type name, a constructor, ...)
+  // A Gleam uppercase identifier (a type name, a variant, ...)
   uppercaseIdentifier { $[A-Z] $[0-9a-zA-Z]* }
 
   // Regexes (kind of) for Gleam different number literals

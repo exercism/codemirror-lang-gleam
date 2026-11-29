@@ -1,5 +1,5 @@
 // Writes src/stdlib.js, the list of public functions, constants, types and
-// constructors in each gleam_stdlib module, for completion after `list.` etc.
+// variants in each gleam_stdlib module, for completion after `list.` etc.
 //
 // Usage: node scripts/generate-stdlib.js <path to a gleam-lang/stdlib checkout>
 import fs from "node:fs";
@@ -52,11 +52,11 @@ function moduleMembers(source) {
       members.push([text(node.getChild("TypeName")), "type", params ? squash(text(params)) : ""]);
       const body = node.getChild("TypeBody");
       if (body && !/\bopaque\s+$/.test(prefix)) {
-        for (const constructor of body.getChildren("Constructor")) {
-          const fields = constructor.getChild("ConstructorFields");
+        for (const variant of body.getChildren("Variant")) {
+          const fields = variant.getChild("VariantFields");
           members.push([
-            text(constructor.getChild("ConstructorName")),
-            "constructor",
+            text(variant.getChild("VariantName")),
+            "variant",
             fields ? squash(text(fields)) : "",
           ]);
         }

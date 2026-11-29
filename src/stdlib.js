@@ -77,7 +77,7 @@ export const stdlibModules = {
   ],
   "gleam/dynamic": [
     ["DecodeError","type",""],
-    ["DecodeError","constructor","(expected: String, found: String, path: List(String))"],
+    ["DecodeError","variant","(expected: String, found: String, path: List(String))"],
     ["DecodeErrors","type",""],
     ["Decoder","type","(t)"],
     ["Dynamic","type",""],
@@ -86,7 +86,7 @@ export const stdlibModules = {
   ],
   "gleam/dynamic/decode": [
     ["DecodeError","type",""],
-    ["DecodeError","constructor","(expected: String, found: String, path: List(String))"],
+    ["DecodeError","variant","(expected: String, found: String, path: List(String))"],
     ["Decoder","type","(t)"],
     ["Dynamic","type",""],
     ["at","function","(path: List(segment), inner: Decoder(a)) -> Decoder(a)"],
@@ -195,9 +195,9 @@ export const stdlibModules = {
     ["println_error","function","(string: String) -> Nil"],
   ],
   "gleam/list": [
-    ["Continue","constructor","(a)"],
+    ["Continue","variant","(a)"],
     ["ContinueOrStop","type","(a)"],
-    ["Stop","constructor","(a)"],
+    ["Stop","variant","(a)"],
     ["all","function","(in list: List(a), satisfying predicate: fn(a) -> Bool) -> Bool"],
     ["any","function","(in list: List(a), satisfying predicate: fn(a) -> Bool) -> Bool"],
     ["append","function","(first: List(a), second: List(a)) -> List(a)"],
@@ -266,9 +266,9 @@ export const stdlibModules = {
     ["zip","function","(list: List(a), with other: List(b)) -> List(#(a, b))"],
   ],
   "gleam/option": [
-    ["None","constructor",""],
+    ["None","variant",""],
     ["Option","type","(a)"],
-    ["Some","constructor","(a)"],
+    ["Some","variant","(a)"],
     ["all","function","(list: List(Option(a))) -> Option(List(a))"],
     ["flatten","function","(option: Option(Option(a))) -> Option(a)"],
     ["from_result","function","(result: Result(a, e)) -> Option(a)"],
@@ -284,9 +284,9 @@ export const stdlibModules = {
     ["values","function","(options: List(Option(a))) -> List(a)"],
   ],
   "gleam/order": [
-    ["Eq","constructor",""],
-    ["Gt","constructor",""],
-    ["Lt","constructor",""],
+    ["Eq","variant",""],
+    ["Gt","variant",""],
+    ["Lt","variant",""],
     ["Order","type",""],
     ["break_tie","function","(in order: Order, with other: Order) -> Order"],
     ["compare","function","(a: Order, with b: Order) -> Order"],
@@ -409,7 +409,7 @@ export const stdlibModules = {
   ],
   "gleam/uri": [
     ["Uri","type",""],
-    ["Uri","constructor","(scheme: Option(String), userinfo: Option(String), host: Option(String), port: Option(Int), path: String, query: Option(String), fragment: Option(String))"],
+    ["Uri","variant","(scheme: Option(String), userinfo: Option(String), host: Option(String), port: Option(Int), path: String, query: Option(String), fragment: Option(String))"],
     ["empty","constant",""],
     ["merge","function","(base: Uri, relative: Uri) -> Result(Uri, Nil)"],
     ["origin","function","(uri: Uri) -> Result(String, Nil)"],

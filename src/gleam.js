@@ -20,7 +20,7 @@ export const gleamLanguage = LRLanguage.define({
         "Number Decimal Hex Octal Binary Float": t.number,
         String: t.string,
         UppercaseIdentifier: t.typeName,
-        "TypeName ConstructorName": t.definition(t.typeName),
+        "TypeName VariantName": t.definition(t.typeName),
         TypeVariable: t.typeName,
         Keyword: t.keyword,
         VariableName: t.variableName,
@@ -38,11 +38,11 @@ export const gleamLanguage = LRLanguage.define({
       }),
       indentNodeProp.add({
         "Block CaseBody TypeBody": delimitedIndent({ closing: "}" }),
-        "ParenthesizedItems ParameterList ConstructorFields": delimitedIndent({ closing: ")" }),
+        "ParenthesizedItems ParameterList VariantFields": delimitedIndent({ closing: ")" }),
         ListItems: delimitedIndent({ closing: "]" }),
       }),
       foldNodeProp.add({
-        "Block CaseBody TypeBody ParenthesizedItems ParameterList ConstructorFields ListItems": foldInside,
+        "Block CaseBody TypeBody ParenthesizedItems ParameterList VariantFields ListItems": foldInside,
       }),
     ],
   }),
