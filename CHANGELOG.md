@@ -1,3 +1,7 @@
+## 2.0.2
+
+This release is the first published from GitHub Actions, with npm provenance.
+
 # Changelog
 
 
