@@ -1,6 +1,6 @@
 import { syntaxTree } from "@codemirror/language";
 import { completeFromList, ifNotIn, snippetCompletion } from "@codemirror/autocomplete";
-import { stdlibModules } from "./stdlib.js";
+import { modules } from "./modules.js";
 
 const keywords = [
   "as", "assert", "case", "const", "echo", "fn", "if", "import",
@@ -74,7 +74,7 @@ export const snippets = [
 const memberTypes = { function: "function", constant: "constant", type: "type", variant: "enum" };
 
 function memberOptions(module) {
-  return stdlibModules[module].map(([label, kind, signature]) => ({
+  return modules[module].map(([label, kind, signature]) => ({
     label,
     type: memberTypes[kind],
     detail: signature || undefined,
@@ -167,7 +167,7 @@ function gatherImport(node, doc, add) {
   const alias = node.getChild("VariableDefinition") ?? path.lastChild;
   add(text(alias), "namespace", module);
 
-  const members = stdlibModules[module] ?? [];
+  const members = modules[module] ?? [];
   for (const imported of node.getChildren("ImportedName")) {
     const names = ["TypeName", "VariantName", "VariableDefinition"].flatMap((name) => imported.getChildren(name));
     if (!names.length) continue;
@@ -205,8 +205,9 @@ export function localCompletionSource(context) {
   return { from: word.from, options, validFor: /^\w*$/ };
 }
 
-// Completes the members of a standard library module after `list.` and
-// similar, and module paths and names in an import.
+// Completes the members of a module after `list.` and similar, and module
+// paths and names in an import. It knows the modules of the packages that
+// Exercism's test runner makes available.
 export function moduleCompletionSource(context) {
   const inner = syntaxTree(context.state).resolveInner(context.pos, -1);
   if (inner.name == "String" || inner.name == "Comment") return null;
@@ -215,7 +216,7 @@ export function moduleCompletionSource(context) {
 
   const unqualified = /^\s*import\s+([\w/]+)\.\{[^}]*?(\w*)$/.exec(before);
   if (unqualified) {
-    if (!stdlibModules[unqualified[1]]) return null;
+    if (!modules[unqualified[1]]) return null;
     return {
       from: context.pos - unqualified[2].length,
       options: memberOptions(unqualified[1]),
@@ -227,7 +228,7 @@ export function moduleCompletionSource(context) {
   if (path) {
     return {
       from: context.pos - path[1].length,
-      options: Object.keys(stdlibModules).map((label) => ({ label, type: "namespace" })),
+      options: Object.keys(modules).map((label) => ({ label, type: "namespace" })),
       validFor: /^[\w/]*$/,
     };
   }
@@ -235,7 +236,7 @@ export function moduleCompletionSource(context) {
   const member = /(?:^|[^\w.])([a-z_]\w*)\.(\w*)$/.exec(before);
   if (member) {
     const module = imports(context.state)[member[1]] ?? `gleam/${member[1]}`;
-    if (!stdlibModules[module]) return null;
+    if (!modules[module]) return null;
     return {
       from: context.pos - member[2].length,
       options: memberOptions(module),

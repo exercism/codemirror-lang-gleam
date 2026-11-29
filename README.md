@@ -16,7 +16,7 @@ This includes both the CodeMirror `LanguageSupport` and the `LRLanguage` grammar
 - keywords, built-in types and snippets for common constructs, such as `pub fn`, `case` and `use`
 - the functions, constants, types, variants and imports declared in the file
 - parameters, `let` and `use` bindings, and case clause patterns, where they are in scope
-- the functions, constants, types and variants of `gleam_stdlib` modules after `list.`, `string.` and so on, with their signatures
+- the functions, constants, types and variants of each module available on Exercism after `list.`, `string.` and so on, with their signatures
 - module paths and names in `import` statements
 
 ## Maintainers
@@ -29,11 +29,13 @@ npm run build-devtool
 
 Run the tests with `npm test`.
 
-`src/stdlib.js` lists the public members of each `gleam_stdlib` module. To update it, clone https://github.com/gleam-lang/stdlib at the version you want and run:
+`src/modules.js` lists the public members of each module that Exercism's [Gleam test runner](https://github.com/exercism/gleam-test-runner) makes available to students. These come from `gleam_stdlib` and the other packages listed in the test runner's `packages/gleam.toml`, at the versions in its `manifest.toml`. To update the list, install Gleam, clone the test runner and run:
 
 ```shell
-npm run generate-stdlib -- path/to/stdlib
+npm run generate-modules -- path/to/gleam-test-runner/packages
 ```
+
+The script downloads the packages and reads their modules with `gleam export package-interface`.
 
 ## API Reference
 
