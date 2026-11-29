@@ -25,6 +25,7 @@
     "build-debug": "lezer-generator src/lezer/gleam.grammar --names -o src/lezer/parser && rollup -c",
     "build-grammar": "lezer-generator src/lezer/gleam.grammar -o src/lezer/parser",
     "build-devtool": "npm run build-grammar && rollup -c rollup.config.devtool.js",
+    "generate-stdlib": "npm run build-grammar && node scripts/generate-stdlib.js",
     "test": "npm run build-grammar && mocha test/test-*.js"
   },
   "dependencies": {
