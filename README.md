@@ -29,13 +29,13 @@ npm run build-devtool
 
 Run the tests with `npm test`.
 
-`src/modules.js` lists the public members of each module that Exercism's [Gleam test runner](https://github.com/exercism/gleam-test-runner) makes available to students. These come from `gleam_stdlib` and the other packages listed in the test runner's `packages/gleam.toml`, at the versions in its `manifest.toml`. To update the list, install Gleam, clone the test runner and run:
+`src/modules.js` lists the public members of each module that Exercism's [Gleam test runner](https://github.com/exercism/gleam-test-runner) makes available to students. These come from `gleam_stdlib` and the other packages listed in the test runner's `packages/gleam.toml`, at the versions in its `manifest.toml`. To update the list, install Gleam v1.19 or later, clone the test runner and run:
 
 ```shell
 npm run generate-modules -- path/to/gleam-test-runner/packages
 ```
 
-The script downloads the packages and reads their modules with `gleam export package-interface`. It leaves out `gleam/io.debug` and offers `debug` from `exercism/test_runner`, because the test runner shows what that function prints next to each test's result.
+The script reads the package versions with `gleam deps list` and downloads each package's interface from HexDocs. It leaves out `gleam/io.debug` and offers `debug` from `exercism/test_runner`, because the test runner shows what that function prints next to each test's result.
 
 ## API Reference
 
