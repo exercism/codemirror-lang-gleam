@@ -162,13 +162,31 @@ function isInternal(module, info) {
   });
 }
 
+// Students debug with exercism/test_runner's `debug`, because the test
+// runner shows what it prints next to the test's result. It comes from a
+// dev dependency, so only the members listed here are offered from those.
+const devDependencyMembers = { "exercism/test_runner": ["debug"] };
+
+// These members are left out, because Exercism has its own version.
+const hiddenMembers = { "gleam/io": ["debug"] };
+
 const versions = {};
 const modules = {};
 for (const name of Object.keys(runner.dependencies).sort()) {
   const { info, modules: names } = packages[name];
   versions[name] = info.version;
   for (const module of names) {
-    if (!isInternal(module, info)) modules[module] = moduleMembers(module, modulesInterface[module]);
+    if (isInternal(module, info)) continue;
+    const hidden = hiddenMembers[module] ?? [];
+    modules[module] = moduleMembers(module, modulesInterface[module]).filter(([label]) => !hidden.includes(label));
+  }
+}
+for (const name of Object.keys(runner["dev-dependencies"]).sort()) {
+  const { info, modules: names } = packages[name];
+  for (const module of names.filter((module) => devDependencyMembers[module])) {
+    versions[name] = info.version;
+    const offered = devDependencyMembers[module];
+    modules[module] = moduleMembers(module, modulesInterface[module]).filter(([label]) => offered.includes(label));
   }
 }
 

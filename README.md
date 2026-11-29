@@ -35,7 +35,7 @@ Run the tests with `npm test`.
 npm run generate-modules -- path/to/gleam-test-runner/packages
 ```
 
-The script downloads the packages and reads their modules with `gleam export package-interface`.
+The script downloads the packages and reads their modules with `gleam export package-interface`. It leaves out `gleam/io.debug` and offers `debug` from `exercism/test_runner`, because the test runner shows what that function prints next to each test's result.
 
 ## API Reference
 
