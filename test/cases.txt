@@ -1,0 +1,96 @@
+# Imports
+
+import gleam/io
+import gleam/option.{type Option, None, Some}
+import gleam/dict as d
+
+==>
+
+Program(ImportStatement(Keyword,ModulePath(ModuleName,ModuleName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),ImportedName(Keyword,ConstructorName),ImportedName(ConstructorName),ImportedName(ConstructorName)),ImportStatement(Keyword,ModulePath(ModuleName,ModuleName),Keyword,VariableDefinition))
+
+# Function with labelled parameter
+
+pub fn add(x: Int, to y: Int) -> Int {
+  x + y
+}
+
+==>
+
+Program(Keyword,FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier))),Parameter(Label,VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier)))),TypeReference(UppercaseIdentifier),Block(VariableName,Operator,VariableName)))
+
+# External function without a body
+
+@external(erlang, "lists", "reverse")
+pub fn reverse(list: List(a)) -> List(a)
+
+==>
+
+Program(Keyword,ParenthesizedItems(VariableName,String,String),Keyword,FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier,TypeArguments(TypeVariable))))),TypeReference(UppercaseIdentifier,TypeArguments(TypeVariable))))
+
+# Types and constants
+
+pub type Shape {
+  Circle(radius: Float)
+  Square(Float)
+}
+
+pub opaque type Box(a) {
+  Box(value: a)
+}
+
+type Pair = #(Int, Int)
+
+const answer: Int = 42
+
+==>
+
+Program(Keyword,TypeDefinition(Keyword,TypeName,TypeBody(Constructor(ConstructorName,ConstructorFields(ConstructorField(Label,TypeReference(UppercaseIdentifier)))),Constructor(ConstructorName,ConstructorFields(ConstructorField(TypeReference(UppercaseIdentifier)))))),Keyword,Keyword,TypeDefinition(Keyword,TypeName,TypeParameters(TypeVariable),TypeBody(Constructor(ConstructorName,ConstructorFields(ConstructorField(Label,TypeVariable))))),TypeDefinition(Keyword,TypeName,TupleType(TypeReference(UppercaseIdentifier),TypeReference(UppercaseIdentifier))),ConstDefinition(Keyword,VariableDefinition,TypeAnnotation(TypeReference(UppercaseIdentifier))),Number(Decimal))
+
+# Let, use and anonymous functions
+
+fn f(xs) {
+  let assert [first, ..rest] = xs
+  use acc, x <- list.fold(rest, first)
+  list.map(acc, fn(y) { y * x })
+}
+
+==>
+
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(LetDeclaration(Keyword,Keyword,ListPattern(VariableDefinition,VariableDefinition)),VariableName,UseExpression(Keyword,VariableDefinition,VariableDefinition),FunctionCall(FieldAccess(VariableName,PropertyName),ParenthesizedItems(VariableName,VariableName)),FunctionCall(FieldAccess(VariableName,PropertyName),ParenthesizedItems(VariableName,FunctionDefinition(Keyword,ParameterList(Parameter(VariableDefinition)),Block(VariableName,Operator,VariableName)))))))
+
+# Case with guards and alternatives
+
+fn f(x) {
+  case x {
+    Ok(n) if n > 0 -> n
+    Error(_) | Ok(_) -> 0
+  }
+}
+
+==>
+
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,VariableName,CaseBody(CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),Keyword,VariableName,Operator,Number(Decimal),VariableName),CaseClause(ConstructorPattern(UppercaseIdentifier,VariableDefinition),ConstructorPattern(UppercaseIdentifier,VariableDefinition),Number(Decimal)))))))
+
+# String patterns and escapes
+
+fn f(s) {
+  case s {
+    "Hello, " <> name -> name
+    _ -> "\"quoted\" \\ text"
+  }
+}
+
+==>
+
+Program(FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition)),Block(CaseExpression(Keyword,VariableName,CaseBody(CaseClause(String,VariableDefinition,VariableName),CaseClause(VariableDefinition,String))))))
+
+# Function types and comments
+
+// Applies f twice
+fn twice(f: fn(a) -> a, x: a) -> a {
+  x |> f |> f
+}
+
+==>
+
+Program(Comment,FunctionDefinition(Keyword,FunctionName,ParameterList(Parameter(VariableDefinition,TypeAnnotation(FunctionType(Keyword,TypeVariable,TypeVariable))),Parameter(VariableDefinition,TypeAnnotation(TypeVariable))),TypeVariable,Block(VariableName,Operator,VariableName,Operator,VariableName)))

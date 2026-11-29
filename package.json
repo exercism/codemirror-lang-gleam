@@ -24,7 +24,8 @@
     "build": "npm run build-grammar && rollup -c",
     "build-debug": "lezer-generator src/lezer/gleam.grammar --names -o src/lezer/parser && rollup -c",
     "build-grammar": "lezer-generator src/lezer/gleam.grammar -o src/lezer/parser",
-    "build-devtool": "npm run build-grammar && rollup -c rollup.config.devtool.js"
+    "build-devtool": "npm run build-grammar && rollup -c rollup.config.devtool.js",
+    "test": "npm run build-grammar && mocha test/test-*.js"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.15.0",
